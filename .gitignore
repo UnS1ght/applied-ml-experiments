@@ -1,0 +1,14 @@
+data/
+results/
+.venv/
+.ipynb_checkpoints/
+__pycache__/
+.ruff_cache/
+.DS_Store
+.env*
+*.pt
+*.pkl
+*.safetensors
+*.zip
+*.csv
+*.jsonl
