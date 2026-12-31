@@ -1,0 +1,40 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=24mm]{geometry}
+\usepackage{booktabs,helvet,amsmath}
+\renewcommand{\familydefault}{\sfdefault}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\begin{document}
+{\small NUMERICAL METHODS \hfill CURVE SET 2}\par
+{\huge Area enclosed by three curves}
+\[
+ f_1(x)=3+\frac{1.5}{x+1},\qquad f_2(x)=2.5x-9.5,\qquad f_3(x)=\frac{5}{x},\quad x>0.
+\]
+\section*{Intersections}
+Each difference changes sign once in its bracket. On the positive axis $f_1-f_3$ and $f_2-f_3$ increase strictly, whereas $f_1-f_2$ decreases strictly. Multiplying through by the positive denominators gives the following reference roots.
+\begin{center}
+\begin{tabular}{lccrr}
+\toprule
+Pair & Bracket & Exact root & Computed $x$ & Computed $y$\\
+\midrule
+$f_1,f_3$ & $[1,2]$ & $a=(1+\sqrt{241})/12$ & 1.377014558 & 3.631043674\\
+$f_2,f_3$ & $[4,5]$ & $b=(19+\sqrt{561})/10$ & 4.268543857 & 1.171359641\\
+$f_1,f_2$ & $[5,6]$ & $c=2+\sqrt{9.6}$ & 5.098386677 & 3.245966692\\
+\bottomrule
+\end{tabular}
+\end{center}
+Bisection needs 33 steps per pair to bring the bracket width below $2\cdot10^{-10}$. The midpoint then has absolute error below $10^{-10}$. A second build uses a chord step if it lies in the central half of the bracket and a midpoint otherwise. It took 33, 32 and 33 steps respectively.
+\section*{Boundary and quadrature}
+The upper boundary is $f_1$ throughout. The lower boundary is $f_3$ on $[a,b]$ and $f_2$ on $[b,c]$. Integrating each smooth curve separately avoids taking a Simpson step across the corner at $b$.
+\[
+ A=\int_a^c f_1(x)\,dx-\int_a^b f_3(x)\,dx-\int_b^c f_2(x)\,dx.
+\]
+Starting with two subintervals, double the number until $|S_{2n}-S_n|/15\le10^{-9}$ for each integral. This is an error estimate based on fourth-order convergence. The linear term is integrated exactly in real arithmetic.
+\section*{Independent check}
+Evaluating the antiderivatives at the exact roots gives
+\[
+ A=3(c-a)+1.5\log\frac{1+c}{1+a}-5\log\frac ba-1.25(c^2-b^2)+9.5(c-b).
+\]
+Both builds returned \textbf{5.0877667010 square units}. The result agrees with the closed form to eight decimal places, well within the requested absolute tolerance of 0.001. Run \texttt{make check} to compare both implementations against the formula.
+\end{document}

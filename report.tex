@@ -1,0 +1,49 @@
+\documentclass[10pt]{article}
+\usepackage[a4paper,margin=19mm]{geometry}
+\usepackage{booktabs,helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\begin{document}
+{\small REGRESSION \hfill KING COUNTY, WASHINGTON}\par
+{\huge Predicting the price of an unseen house}\par
+\textbf{Gradient boosting reduced test RMSE by 5.24\% relative to the random forest.}
+The comparison uses the same 3,237 held-out sales for both models.
+\section*{Data and evaluation}
+The King County dataset contains 21,613 sales of 21,436 properties. We shuffled unique property IDs with seed 42 and split them 70/15/15 by property, producing 15,127 training, 3,249 validation and 3,237 test rows. Repeat sales never cross splits. The 19 inputs include the sale month index and all original numeric predictors except ID and price. Prices remain in US dollars.
+\section*{Validation experiments}
+The forest averages bootstrap trees. Boosting starts at the mean and fits each tree to the current residual. Both use a random subset of features at each split. The table reports validation RMSE and cumulative fit time in seconds, excluding validation scoring. RF uses depth 16 and GB depth 5 unless specified. The reference feature fraction is 0.75 and the boosting step is 0.10.
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+ & \multicolumn{2}{c}{Forest (100 trees)} & \multicolumn{2}{c}{Boosting (180 trees)}\\
+Setting & RMSE & Time & RMSE & Time\\
+\midrule
+20 trees &117,404&1.50&146,191&0.57\\
+Reference &116,657&7.54&109,635&5.08\\
+Depth 3 &199,528&1.80&110,965&3.14\\
+Depth 9 &125,757&4.76&107,428&8.94\\
+No depth limit &117,117&8.81&125,523&17.56\\
+Feature fraction 0.30 &118,502&2.78&108,003&2.08\\
+Feature fraction 0.50 &113,767&4.62&103,987&3.46\\
+All features &118,200&9.28&107,513&6.87\\
+Step 0.03 &---&---&112,481&5.13\\
+Step 0.06 &---&---&108,364&5.13\\
+Step 0.20 &---&---&109,639&5.25\\
+\bottomrule
+\end{tabular}
+\end{center}
+Adding trees after the first 20 helped boosting much more than the forest. Unrestricted depth increased cost without improving either reference score. Half the features per split improved both accuracy and speed. The smaller step of 0.06 beat 0.10 at the reference feature fraction, but not the best observed combination. The search varied one factor at a time rather than testing every combination.
+\section*{Held-out results}
+After selecting the lowest validation RMSE across all stages, we refit on 18,376 sales. Both models used half the features. The forest used 95 trees of depth 16. Boosting used 180 trees of depth 5 and a step of 0.10.
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule Model & RMSE (USD) & MAE (USD) & $R^2$\\\midrule
+Training mean &360,970&234,376&0.000\\
+Random forest &116,780&65,688&0.895\\
+Gradient boosting &110,662&62,635&0.906\\\bottomrule
+\end{tabular}
+\end{center}
+This split estimates performance on other properties in the same period, not future sales. The code and full learning curves are in \texttt{03\_housing.ipynb}.
+\end{document}
